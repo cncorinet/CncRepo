@@ -1,0 +1,59 @@
+%
+O0001 (FOUR 36MM CIRCLES WITH 4MM GAP - FANUC 0M)
+
+G21 (Units: mm)
+G17 (XY plane)
+G90 (Absolute positioning)
+
+T1 M06 (Load Tool 1 - 25mm end mill)
+S1000 M03 (Spindle ON clockwise at 1000 RPM)
+G00 Z5.0 (Rapid to safe height 5 mm above part)
+G92 X0 Y0 Z0 (Set current position as program zero)
+
+(--- PARAMETERS ---)
+( Circle Ø36 mm → Radius = 18 mm )
+( Gap between circles = 4 mm )
+( Total depth = 6 mm, 1 mm per pass )
+F200 (Feedrate for cutting)
+
+(--- START MACHINING ---)
+( Cut circles in 1 mm passes )
+#1 = -1.0 (First pass depth)
+
+N10
+IF [#1 LT -6.0] GOTO 100 (Stop after total depth of 6 mm)
+
+(CIRCLE 1 CENTER AT X0 Y0)
+G00 X0 Y0 Z5.0
+G01 Z[#1] F100
+G03 X0 Y0 I18.0 J0 F200 (CCW circular interpolation, radius 18 mm)
+G00 Z5.0
+
+(CIRCLE 2 CENTER AT X0 Y40) (36 mm + 4 mm gap = 40 mm center distance)
+G00 X0 Y40 Z5.0
+G01 Z[#1] F100
+G03 X0 Y40 I18.0 J0 F200
+G00 Z5.0
+
+(CIRCLE 3 CENTER AT X0 Y80)
+G00 X0 Y80 Z5.0
+G01 Z[#1] F100
+G03 X0 Y80 I18.0 J0 F200
+G00 Z5.0
+
+(CIRCLE 4 CENTER AT X0 Y120)
+G00 X0 Y120 Z5.0
+G01 Z[#1] F100
+G03 X0 Y120 I18.0 J0 F200
+G00 Z5.0
+
+#1 = [#1 - 1.0] (Increase depth by 1 mm)
+GOTO 10
+
+N100
+(--- END OF MACHINING ---)
+G00 Z5.0
+M05 (Spindle stop)
+G00 X0 Y0 (Return to home)
+M30 (End of program)
+%
